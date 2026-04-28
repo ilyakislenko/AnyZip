@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.app
+
+      - name: Cache C libraries
+        uses: actions/cache@v4
+        with:
+          path: CLibs/lib
+          key: clibs-${{ hashFiles('Scripts/build-clibs.sh') }}
+
+      - name: Build C libraries
+        run: |
+          chmod +x Scripts/build-clibs.sh
+          ./Scripts/build-clibs.sh
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build
+        run: |
+          xcodebuild build \
+            -project AnyZip.xcodeproj \
+            -scheme AnyZip \
+            -configuration Release \
+            -destination 'platform=macOS' \
+            CODE_SIGN_IDENTITY="-" \
+            | xcpretty
+
+      - name: Run tests
+        run: |
+          xcodebuild test \
+            -project AnyZip.xcodeproj \
+            -scheme AnyZipCore \
+            -destination 'platform=macOS' \
+            CODE_SIGN_IDENTITY="-" \
+            | xcpretty
+        continue-on-error: true

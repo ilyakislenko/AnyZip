@@ -1,0 +1,16 @@
+module CLibArchive [system] {
+    header "include/archive.h"
+    header "include/archive_entry.h"
+    link "archive"
+    link "z"
+    link "bz2"
+    link "lzma"
+    link "iconv"
+    export *
+}
+
+module CUnrar [system] {
+    header "include/unrar/dll.hpp"
+    link "unrar"
+    export *
+}
