@@ -9,8 +9,11 @@ module CLibArchive [system] {
     export *
 }
 
+// shim/, not include/unrar/dll.hpp: that header is C++ and cannot be parsed as
+// C. The library is extern "C", so only the declarations needed restating.
 module CUnrar [system] {
-    header "include/unrar/dll.hpp"
+    header "shim/unrar_shim.h"
     link "unrar"
+    link "c++"
     export *
 }

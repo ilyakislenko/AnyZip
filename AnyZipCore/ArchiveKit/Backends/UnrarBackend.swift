@@ -25,11 +25,11 @@ struct UnrarBackend {
         }
 
         var entries: [ArchiveEntry] = []
-        var header = RARHeaderData()
+        var header = RARHeaderDataEx()
 
-        while RARReadHeader(handle, &header) == ERAR_SUCCESS {
+        while RARReadHeaderEx(handle, &header) == ERAR_SUCCESS {
             let name = withUnsafePointer(to: header.FileName) { ptr in
-                ptr.withMemoryRebound(to: CChar.self, capacity: 260) { cStr in
+                ptr.withMemoryRebound(to: CChar.self, capacity: 1024) { cStr in
                     String(cString: cStr)
                 }
             }
@@ -89,10 +89,10 @@ struct UnrarBackend {
         let destPath = strdup(destination.path)
         defer { free(destPath) }
 
-        var header = RARHeaderData()
+        var header = RARHeaderDataEx()
         var processedEntries = 0
 
-        while RARReadHeader(handle, &header) == ERAR_SUCCESS {
+        while RARReadHeaderEx(handle, &header) == ERAR_SUCCESS {
             let result = RARProcessFile(handle, RAR_EXTRACT, destPath, nil)
 
             if result == ERAR_BAD_DATA {
