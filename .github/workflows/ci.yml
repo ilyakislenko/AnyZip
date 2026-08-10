@@ -48,12 +48,6 @@ jobs:
             CODE_SIGN_IDENTITY="-" \
             | xcpretty
 
-      - name: Run tests
-        run: |
-          xcodebuild test \
-            -project AnyZip.xcodeproj \
-            -scheme AnyZipCore \
-            -destination 'platform=macOS' \
-            CODE_SIGN_IDENTITY="-" \
-            | xcpretty
-        continue-on-error: true
+      # No test target exists yet. The step that used to sit here pointed at a
+      # scheme with no test action, failed every run, and was hidden by
+      # continue-on-error — a green check that guarded nothing.
