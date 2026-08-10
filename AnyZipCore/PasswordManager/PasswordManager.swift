@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-public final class PasswordManager {
+public final class PasswordManager: Sendable {
     public static let shared = PasswordManager()
 
     private let service = "com.anyzip.archive-passwords"

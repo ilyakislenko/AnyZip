@@ -44,9 +44,10 @@ extern "C" {
 #define ERAR_LARGE_DICT 25
 
 /* ---- Open modes ---- */
-#define RAR_OM_LIST 0
-#define RAR_OM_EXTRACT 1
-#define RAR_OM_LIST_INCSPLIT 2
+/* Unsigned: these land in OpenMode, and Swift will not narrow an Int32 for us. */
+#define RAR_OM_LIST 0U
+#define RAR_OM_EXTRACT 1U
+#define RAR_OM_LIST_INCSPLIT 2U
 
 /* ---- Operations for RARProcessFile ---- */
 #define RAR_SKIP 0
@@ -54,11 +55,11 @@ extern "C" {
 #define RAR_EXTRACT 2
 
 /* ---- Header flags ---- */
-#define RHDF_SPLITBEFORE 0x01
-#define RHDF_SPLITAFTER 0x02
-#define RHDF_ENCRYPTED 0x04
-#define RHDF_SOLID 0x10
-#define RHDF_DIRECTORY 0x20
+#define RHDF_SPLITBEFORE 0x01U
+#define RHDF_SPLITAFTER 0x02U
+#define RHDF_ENCRYPTED 0x04U
+#define RHDF_SOLID 0x10U
+#define RHDF_DIRECTORY 0x20U
 
 struct RAROpenArchiveData {
     char *ArcName;

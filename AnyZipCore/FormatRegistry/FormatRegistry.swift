@@ -2,7 +2,7 @@ import Foundation
 import UniformTypeIdentifiers
 
 public struct FormatRegistry {
-    public struct FormatInfo {
+    public struct FormatInfo: Sendable {
         public let format: ArchiveFormat
         public let extensions: [String]
         public let utTypes: [UTType]

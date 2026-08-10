@@ -1,6 +1,11 @@
 import Foundation
 import CLibArchive
 
+/// archive_entry.h spells the AE_IF* file types as cast macros, which Swift does
+/// not import. Same values as the POSIX S_IF* bits.
+private let aeIfReg: mode_t = 0o100000
+private let aeIfDir: mode_t = 0o040000
+
 struct LibarchiveBackend {
     static func listContents(at url: URL, password: String? = nil) throws -> [ArchiveEntry] {
         let archive = archive_read_new()
@@ -33,7 +38,7 @@ struct LibarchiveBackend {
 
             let path = String(cString: archive_entry_pathname(entry))
             let size = UInt64(archive_entry_size(entry))
-            let isDir = archive_entry_filetype(entry) == UInt32(AE_IFDIR)
+            let isDir = archive_entry_filetype(entry) == aeIfDir
 
             let mtime = archive_entry_mtime(entry)
             let date = mtime > 0 ? Date(timeIntervalSince1970: TimeInterval(mtime)) : nil
@@ -222,7 +227,7 @@ struct LibarchiveBackend {
         let modDate = (attrs[.modificationDate] as? Date) ?? Date()
 
         archive_entry_set_size(entry, Int64(fileSize))
-        archive_entry_set_filetype(entry, UInt32(AE_IFREG))
+        archive_entry_set_filetype(entry, UInt32(aeIfReg))
         archive_entry_set_perm(entry, 0o644)
         archive_entry_set_mtime(entry, Int(modDate.timeIntervalSince1970), 0)
 

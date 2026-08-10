@@ -11,7 +11,7 @@ struct UnrarBackend {
         archiveData.OpenMode = RAR_OM_LIST
 
         guard let handle = RAROpenArchive(&archiveData) else {
-            if archiveData.OpenResult == ERAR_BAD_ARCHIVE {
+            if archiveData.OpenResult == UInt32(ERAR_BAD_ARCHIVE) {
                 throw ArchiveError.corruptedArchive("Invalid RAR archive")
             }
             throw ArchiveError.backendError("Failed to open RAR archive (code: \(archiveData.OpenResult))")
@@ -34,7 +34,7 @@ struct UnrarBackend {
                 }
             }
 
-            let isDir = (header.Flags & UInt32(RHDF_DIRECTORY)) != 0
+            let isDir = (header.Flags & RHDF_DIRECTORY) != 0
             let size = UInt64(header.UnpSizeHigh) << 32 | UInt64(header.UnpSize)
             let compressedSize = UInt64(header.PackSizeHigh) << 32 | UInt64(header.PackSize)
 
