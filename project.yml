@@ -42,6 +42,19 @@ targets:
           - "-lunrar"
         DEFINES_MODULE: YES
 
+  AnyZipCoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AnyZipCoreTests
+    dependencies:
+      - target: AnyZipCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.anyzip.core.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_STRICT_CONCURRENCY: minimal
+
   AnyZip:
     type: application
     platform: macOS
@@ -107,3 +120,13 @@ targets:
           - "$(inherited)"
           - "@executable_path/../Frameworks"
           - "@executable_path/../../../../Frameworks"
+
+schemes:
+  AnyZip:
+    build:
+      targets:
+        AnyZip: all
+        AnyZipCoreTests: [test]
+    test:
+      targets:
+        - AnyZipCoreTests
