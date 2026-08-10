@@ -88,7 +88,7 @@ if [ ! -f "$LIB_DIR/libunrar.a" ]; then
         make clean 2>/dev/null || true
         make lib \
             CXX="clang++ -arch $arch -mmacosx-version-min=$MACOS_MIN" \
-            CXXFLAGS="-O2 -DSILENT -DRARDLL" \
+            CXXFLAGS="-std=c++14 -O2 -DSILENT -DRARDLL" \
             -j"$NPROC"
         cp libunrar.a "$LIB_DIR/libunrar-${arch}.a"
     }
