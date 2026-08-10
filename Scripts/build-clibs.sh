@@ -39,6 +39,7 @@ if [ ! -f "$LIB_DIR/libarchive.a" ]; then
 
         cmake "../libarchive-${LIBARCHIVE_VERSION}" \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_OSX_ARCHITECTURES="$arch" \
             -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOS_MIN" \
             -DENABLE_TEST=OFF \
