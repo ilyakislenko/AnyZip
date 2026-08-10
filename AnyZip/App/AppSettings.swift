@@ -16,8 +16,9 @@ enum ExtractionDestination: String, CaseIterable {
 }
 
 @Observable
-final class Settings {
-    static let shared = Settings()
+@MainActor
+final class AppSettings {
+    static let shared = AppSettings()
 
     private let defaults = UserDefaults.standard
     private let prefix = "com.anyzip."

@@ -3,6 +3,7 @@ import SwiftUI
 import AnyZipCore
 import ServiceManagement
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var settingsWindow: NSWindow?
@@ -35,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             action: #selector(toggleLaunchAtLogin),
             keyEquivalent: ""
         )
-        launchAtLogin.state = Settings.shared.launchAtLogin ? .on : .off
+        launchAtLogin.state = AppSettings.shared.launchAtLogin ? .on : .off
         menu.addItem(launchAtLogin)
 
         menu.addItem(.separator())
@@ -48,7 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 keyEquivalent: ""
             )
             item.representedObject = format
-            item.state = format == Settings.shared.defaultFormat ? .on : .off
+            item.state = format == AppSettings.shared.defaultFormat ? .on : .off
             defaultFormatMenu.addItem(item)
         }
         let formatItem = NSMenuItem(title: "Default Format", action: nil, keyEquivalent: "")
@@ -63,7 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 keyEquivalent: ""
             )
             item.representedObject = level.rawValue
-            item.state = level == Settings.shared.compressionLevel ? .on : .off
+            item.state = level == AppSettings.shared.compressionLevel ? .on : .off
             compressionMenu.addItem(item)
         }
         let compressionItem = NSMenuItem(title: "Compression Level", action: nil, keyEquivalent: "")
@@ -80,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 keyEquivalent: ""
             )
             item.representedObject = destination.rawValue
-            item.state = destination == Settings.shared.extractionDestination ? .on : .off
+            item.state = destination == AppSettings.shared.extractionDestination ? .on : .off
             extractMenu.addItem(item)
         }
         let extractItem = NSMenuItem(title: "Extract to", action: nil, keyEquivalent: "")
@@ -97,8 +98,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Actions
 
     @objc private func toggleLaunchAtLogin() {
-        Settings.shared.launchAtLogin.toggle()
-        if Settings.shared.launchAtLogin {
+        AppSettings.shared.launchAtLogin.toggle()
+        if AppSettings.shared.launchAtLogin {
             try? SMAppService.mainApp.register()
         } else {
             try? SMAppService.mainApp.unregister()
@@ -108,21 +109,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func setDefaultFormat(_ sender: NSMenuItem) {
         guard let format = sender.representedObject as? ArchiveFormat else { return }
-        Settings.shared.defaultFormat = format
+        AppSettings.shared.defaultFormat = format
         statusItem.menu = buildMenu()
     }
 
     @objc private func setCompressionLevel(_ sender: NSMenuItem) {
         guard let rawValue = sender.representedObject as? Int,
               let level = CompressionLevel(rawValue: rawValue) else { return }
-        Settings.shared.compressionLevel = level
+        AppSettings.shared.compressionLevel = level
         statusItem.menu = buildMenu()
     }
 
     @objc private func setExtractionDestination(_ sender: NSMenuItem) {
         guard let rawValue = sender.representedObject as? String,
               let dest = ExtractionDestination(rawValue: rawValue) else { return }
-        Settings.shared.extractionDestination = dest
+        AppSettings.shared.extractionDestination = dest
         statusItem.menu = buildMenu()
     }
 
@@ -221,7 +222,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func resolveExtractionDestination(for url: URL) -> URL {
-        switch Settings.shared.extractionDestination {
+        switch AppSettings.shared.extractionDestination {
         case .nextToArchive:
             let name = url.deletingPathExtension().lastPathComponent
             return url.deletingLastPathComponent().appendingPathComponent(name)

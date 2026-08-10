@@ -22,10 +22,10 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
                 isEncrypted = archive.isEncrypted
             } catch ArchiveError.passwordRequired {
                 isEncrypted = true
-                format = MagicBytes.detectFormat(at: url)
+                format = FormatRegistry.format(for: url)
             } catch {
                 errorMessage = error.localizedDescription
-                format = MagicBytes.detectFormat(at: url)
+                format = FormatRegistry.format(for: url)
             }
 
             let html = Self.generateHTML(

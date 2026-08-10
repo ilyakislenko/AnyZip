@@ -2,7 +2,13 @@ import Cocoa
 import FinderSync
 import AnyZipCore
 
-final class AnyZipFinderSync: FIFinderSync {
+// Finder drives every entry point here on the main thread, and every line of it
+// touches AppKit. Saying so once is what lets the archive work below be an
+// explicit hop off the main thread rather than an accident.
+// @unchecked only because FIFinderSync predates Sendable: a main-actor class is
+// normally Sendable on its own, but it cannot be while its superclass is not.
+@MainActor
+final class AnyZipFinderSync: FIFinderSync, @unchecked Sendable {
     override init() {
         super.init()
         // Monitor all volumes
@@ -11,7 +17,20 @@ final class AnyZipFinderSync: FIFinderSync {
 
     // MARK: - Context Menu
 
-    override func menu(for menuKind: FIMenuKind) -> NSMenu? {
+    // FIFinderSync declares this nonisolated, so an override cannot claim main-actor
+    // isolation — but Finder does call it on the main thread, and it has to return a
+    // built menu synchronously. assumeIsolated states that contract instead of
+    // hiding it behind an unchecked capture.
+    // NSMenu is not Sendable, so it cannot be assumeIsolated's result; it is built
+    // and handed back on the one thread this ever runs on.
+    nonisolated override func menu(for menuKind: FIMenuKind) -> NSMenu? {
+        nonisolated(unsafe) var built: NSMenu?
+        MainActor.assumeIsolated { built = buildMenu(for: menuKind) }
+        return built
+    }
+
+    @MainActor
+    private func buildMenu(for menuKind: FIMenuKind) -> NSMenu? {
         guard menuKind == .contextualMenuForItems else { return nil }
         guard let items = FIFinderSyncController.default().selectedItemURLs(), !items.isEmpty else { return nil }
 
@@ -144,7 +163,9 @@ final class AnyZipFinderSync: FIFinderSync {
     @objc private func verifyArchive(_ sender: NSMenuItem) {
         guard let items = FIFinderSyncController.default().selectedItemURLs() else { return }
 
-        Task {
+        // Detached, not Task {}: the class is main-actor isolated, so a plain Task
+        // would inherit that and read the archive on the thread drawing Finder.
+        Task.detached {
             for url in items where FormatRegistry.canHandle(url: url) {
                 do {
                     let valid = try ArchiveKit.verify(url: url)
@@ -202,7 +223,7 @@ final class AnyZipFinderSync: FIFinderSync {
             .appendingPathComponent(outputName)
             .appendingPathExtension(format.fileExtension)
 
-        Task {
+        Task.detached {
             do {
                 try ArchiveKit.compress(urls: items, to: outputURL, format: format, password: password)
                 await MainActor.run {
@@ -265,16 +286,14 @@ final class AnyZipFinderSync: FIFinderSync {
     // MARK: - Helpers
 
     private func extractInBackground(url: URL, to destination: URL) {
-        Task {
+        Task.detached {
             do {
                 var password = PasswordManager.shared.loadPassword(for: url.lastPathComponent)
 
                 let archive = try ArchiveKit.open(url: url, password: password)
 
                 if archive.isEncrypted, password == nil {
-                    password = await MainActor.run {
-                        promptForPassword(archiveName: url.lastPathComponent)
-                    }
+                    password = await AnyZipFinderSync.promptForPassword(archiveName: url.lastPathComponent)
                     guard let password else { return }
                 }
 
@@ -295,7 +314,7 @@ final class AnyZipFinderSync: FIFinderSync {
         }
     }
 
-    private func promptForPassword(archiveName: String) -> String? {
+    private static func promptForPassword(archiveName: String) -> String? {
         let alert = NSAlert()
         alert.messageText = "Password Required"
         alert.informativeText = "\(archiveName) is encrypted."
