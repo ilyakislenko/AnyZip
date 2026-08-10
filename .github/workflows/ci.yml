@@ -56,7 +56,13 @@ jobs:
             -configuration Release \
             -destination 'platform=macOS' \
             CODE_SIGN_IDENTITY="-" \
-            | xcpretty
+            | tee build.log | xcpretty
+
+      # xcpretty reduces a link failure to "symbol(s) not found" and drops the
+      # list of symbols, which is the only part that says what to fix.
+      - name: Link failure detail
+        if: failure()
+        run: grep -B2 -A40 "Undefined symbols" build.log || tail -80 build.log
 
       # No test target exists yet. The step that used to sit here pointed at a
       # scheme with no test action, failed every run, and was hidden by
