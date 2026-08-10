@@ -38,8 +38,12 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      # set -o pipefail is load-bearing: piping into xcpretty makes the step's
+      # exit code xcpretty's, so a failed xcodebuild reported success and the
+      # job went green over a broken build.
       - name: Build
         run: |
+          set -o pipefail
           xcodebuild build \
             -project AnyZip.xcodeproj \
             -scheme AnyZip \

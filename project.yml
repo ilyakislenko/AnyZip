@@ -19,6 +19,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.anyzip.core
+        GENERATE_INFOPLIST_FILE: YES
         PRODUCT_NAME: AnyZipCore
         CODE_SIGN_IDENTITY: "-"
         SWIFT_STRICT_CONCURRENCY: minimal
