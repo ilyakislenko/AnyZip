@@ -59,7 +59,7 @@ targets:
         SWIFT_STRICT_CONCURRENCY: minimal
 
   QuickLookExtension:
-    type: appex
+    type: app-extension
     platform: macOS
     sources:
       - path: QuickLookExtension
@@ -79,7 +79,7 @@ targets:
       path: QuickLookExtension/QuickLookExtension.entitlements
 
   FinderExtension:
-    type: appex
+    type: app-extension
     platform: macOS
     sources:
       - path: FinderExtension

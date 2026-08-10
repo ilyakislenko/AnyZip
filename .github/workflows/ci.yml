@@ -21,6 +21,12 @@ jobs:
           path: CLibs/lib
           key: clibs-${{ hashFiles('Scripts/build-clibs.sh') }}
 
+      # cmake is not guaranteed on the runner image, and build-clibs.sh runs
+      # under `set -e` — a missing cmake aborts it in seconds with no useful
+      # output, which is exactly how this job failed before.
+      - name: Install cmake
+        run: brew list cmake >/dev/null 2>&1 || brew install cmake
+
       - name: Build C libraries
         run: |
           chmod +x Scripts/build-clibs.sh
