@@ -15,11 +15,17 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_16.app
 
+      # Both directories, or the cache poisons the build: build-clibs.sh skips
+      # itself when CLibs/lib/libarchive.a exists, so a hit that restored only
+      # lib/ left include/ empty and the modulemap could not find archive.h.
+      # Key is versioned so the lib-only entries are not reused.
       - name: Cache C libraries
         uses: actions/cache@v4
         with:
-          path: CLibs/lib
-          key: clibs-${{ hashFiles('Scripts/build-clibs.sh') }}
+          path: |
+            CLibs/lib
+            CLibs/include
+          key: clibs-v2-${{ hashFiles('Scripts/build-clibs.sh') }}
 
       # cmake is not guaranteed on the runner image, and build-clibs.sh runs
       # under `set -e` — a missing cmake aborts it in seconds with no useful
