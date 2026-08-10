@@ -37,6 +37,11 @@ if [ ! -f "$LIB_DIR/libarchive.a" ]; then
         local build_dir="$SRC_DIR/libarchive-build-${arch}"
         mkdir -p "$build_dir" && cd "$build_dir"
 
+        # Everything off except what macOS itself ships (zlib, bz2, lzma, iconv).
+        # cmake otherwise autodetects whatever Homebrew happens to have installed
+        # and emits references to zstd/lz4/libxml2 that nothing links — and that
+        # even a successful local link would only satisfy from /opt/homebrew,
+        # which is not present on a user's machine. The app ships static.
         cmake "../libarchive-${LIBARCHIVE_VERSION}" \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
@@ -47,6 +52,15 @@ if [ ! -f "$LIB_DIR/libarchive.a" ]; then
             -DENABLE_CPIO=OFF \
             -DENABLE_CAT=OFF \
             -DENABLE_UNZIP=OFF \
+            -DENABLE_ZSTD=OFF \
+            -DENABLE_LZ4=OFF \
+            -DENABLE_LIBXML2=OFF \
+            -DENABLE_EXPAT=OFF \
+            -DENABLE_OPENSSL=OFF \
+            -DENABLE_LIBB2=OFF \
+            -DENABLE_NETTLE=OFF \
+            -DENABLE_PCREPOSIX=OFF \
+            -DENABLE_PCRE2POSIX=OFF \
             -DBUILD_SHARED_LIBS=OFF
 
         cmake --build . --parallel "$NPROC"
